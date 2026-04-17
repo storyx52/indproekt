@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Тест: Грань реальности | Цифровой баланс</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* полноэкранная настройка */
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* динамический фон будет меняться через JS */
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            min-height: 100vh;
+            color: #1a2c3e;
+            transition: background 0.4s ease;
+            background: linear-gradient(145deg, #e0eaf4 0%, #cfdef3 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        
+        /* пресеты фонов */
+        body.bg-default {
+            background: linear-gradient(145deg, #e0eaf4 0%, #cfdef3 100%);
+        }
+        body.bg-ocean {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        }
+        body.bg-forest {
+            background: linear-gradient(135deg, #134e5e 0%, #71b280 100%);
+        }
+        body.bg-sunset {
+            background: linear-gradient(135deg, #f12711 0%, #f5af19 100%);
+        }
+        body.bg-midnight {
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 0%, #2c5364 100%);
+        }
+        body.bg-abstract {
+            background: radial-gradient(circle at 10% 20%, rgb(69, 86, 102) 0%, rgb(34, 34, 59) 90%);
+        }
+
+        /* главный контейнер - занимает всю доступную ширину, но с отступами */
+        .test-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(4px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.3), 0 2px 6px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* шапка */
+        .hero {
+            background: linear-gradient(135deg, #0f2b3d 0%, #1b4f6e 100%);
+            padding: 2rem 2rem 1.8rem 2rem;
+            color: white;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .hero h1 span {
+            background: rgba(255, 217, 102, 0.25);
+            backdrop-filter: blur(4px);
+            padding: 0.2rem 1rem;
+            border-radius: 60px;
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1rem;
+            opacity: 0.92;
+            max-width: 650px;
+            margin: 0.8rem auto 0;
+            line-height: 1.4;
+        }
+
+        /* панель управления фоном */
+        .bg-controls {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(8px);
+            padding: 0.5rem 0.8rem;
+            border-radius: 60px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            z-index: 10;
+        }
+        
+        .bg-label {
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: white;
+            letter-spacing: 0.5px;
+        }
+        
+        .bg-select {
+            background: white;
+            border: none;
+            padding: 0.3rem 0.7rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            color: #1f3b4a;
+            outline: none;
+            font-family: inherit;
+        }
+        
+        .bg-select:hover {
+            background: #f0f4f8;
+        }
+
+        /* зона вопросов / результат */
+        .quiz-panel {
+            padding: 2rem 2rem 2rem 2rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* экран приветствия с кнопкой старта */
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 3rem 2rem;
+            min-height: 400px;
+        }
+        
+        .welcome-icon {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .welcome-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1b4f6e;
+            margin-bottom: 1rem;
+        }
+        
+        .welcome-text {
+            font-size: 1.1rem;
+            color: #2c5a6e;
+            max-width: 500px;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+        
+        .start-btn {
+            background: linear-gradient(135deg, #2c6e9e, #1b4f6e);
+            border: none;
+            padding: 1.2rem 3rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: white;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .start-btn:hover {
+            transform: scale(1.05);
+            background: linear-gradient(135deg, #1f5a83, #0f3e58);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+        }
+        
+        .start-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .test-info {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            color: #4a6f82;
+            font-size: 0.9rem;
+        }
+        
+        .test-info span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* контейнер вопросов (скрыт изначально) */
+        .questions-wrapper {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .questions-wrapper.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 1.8rem;
+            padding: 1.5rem;
+            margin-bottom: 1.8rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            transition: 0.2s;
+            border: 1px solid #e2edf2;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            color: #113946;
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .q-num {
+            background: #eef3fc;
+            padding: 0.2rem 0.7rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #1f6392;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 0.4rem;
+        }
+
+        .opt-btn {
+            background: #f1f7fb;
+            border: 1px solid #cbdbe0;
+            border-radius: 60px;
+            padding: 0.6rem 1.2rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #1f3b4a;
+            flex: 1 0 auto;
+            text-align: center;
+            min-width: 100px;
+        }
+
+        .opt-btn:hover {
+            background: #e2ecf3;
+            transform: translateY(-2px);
+            border-color: #9bb7c9;
+        }
+
+        .opt-active {
+            background: #2c6e9e;
+            border-color: #1f5a83;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* кнопка submit */
+        .submit-area {
+            text-align: center;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .btn-submit {
+            background: linear-gradient(100deg, #2c6e9e, #1b4f6e);
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: white;
+            border-radius: 60px;
+            width: 100%;
+            max-width: 300px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
+            letter-spacing: 0.3px;
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(100deg, #1f5a83, #0f3e58);
+            transform: scale(0.98);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* блок результата */
+        .result-card {
+            background: #fef9e8;
+            border-radius: 1.8rem;
+            padding: 1.6rem;
+            margin-top: 1rem;
+            border-left: 8px solid #f4b942;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .result-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+            color: #1b3b4f;
+        }
+
+        .result-score {
+            font-size: 1.1rem;
+            background: #e9f0f5;
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            border-radius: 60px;
+            margin: 0.5rem 0 0.8rem;
+            font-weight: 600;
+        }
+
+        .result-desc {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #1e2f3a;
+        }
+
+        .reset-btn {
+            background: transparent;
+            border: 1.5px solid #1f6392;
+            color: #1f6392;
+            padding: 0.5rem 1.2rem;
+            border-radius: 60px;
+            font-weight: 600;
+            margin-top: 1.2rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .reset-btn:hover {
+            background: #eef3fc;
+            border-color: #0f4c6e;
+        }
+
+        footer {
+            font-size: 0.75rem;
+            text-align: center;
+            padding: 1rem 1rem 1.5rem;
+            color: #5d7f8f;
+            border-top: 1px solid #e2edf2;
+            margin-top: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 0.5rem;
+            }
+            .quiz-panel {
+                padding: 1.2rem;
+            }
+            .question-text {
+                font-size: 1rem;
+            }
+            .opt-btn {
+                padding: 0.5rem 0.8rem;
+                font-size: 0.8rem;
+                min-width: 80px;
+            }
+            .hero h1 {
+                font-size: 1.6rem;
+            }
+            .bg-controls {
+                position: relative;
+                top: 0;
+                right: 0;
+                justify-content: center;
+                margin-top: 12px;
+                background: rgba(0,0,0,0.5);
+                width: fit-content;
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .hero {
+                padding-bottom: 1.2rem;
+            }
+            .welcome-title {
+                font-size: 1.4rem;
+            }
+            .start-btn {
+                padding: 1rem 2rem;
+                font-size: 1.1rem;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .warning-note {
+            background: #fff3e0;
+            border-radius: 1rem;
+            padding: 0.8rem 1rem;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: #a16207;
+            text-align: center;
+        }
+        
+        .progress-indicator {
+            text-align: center;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            color: #2c6e9e;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body class="bg-default">
+
+<div class="test-container">
+    <div class="hero">
+        <div class="bg-controls">
+            <span class="bg-label">🎨 фон:</span>
+            <select id="bgThemeSelect" class="bg-select">
+                <option value="default">🌿 Светлый градиент</option>
+                <option value="ocean">🌊 Океанская глубина</option>
+                <option value="forest">🌲 Лесная прохлада</option>
+                <option value="sunset">🌅 Закатное сияние</option>
+                <option value="midnight">🌙 Полночный бриз</option>
+                <option value="abstract">✨ Космическая абстракция</option>
+            </select>
+        </div>
+        <h1>
+            🧩 Грань реальности
+            <span>тест</span>
+        </h1>
+        <p>Честно ответьте на 12 вопросов — узнайте, насколько сильно цифровой мир влияет на вашу повседневную жизнь и психическое равновесие.</p>
+    </div>
+
+    <div class="quiz-panel" id="quizPanel">
+        <!-- Экран приветствия с кнопкой начала -->
+        <div id="welcomeScreen" class="welcome-screen">
+            <div class="welcome-icon">🎮📱💻</div>
+            <div class="welcome-title">Готовы узнать свой цифровой баланс?</div>
+            <div class="welcome-text">
+                Пройдите тест из 12 вопросов и определите уровень зависимости от компьютера, смартфона и интернета. 
+                Будьте честны с собой — это первый шаг к здоровым привычкам.
+            </div>
+            <button class="start-btn" id="startTestBtn">
+                🚀 Начать тест
+                <span>→</span>
+            </button>
+            <div class="test-info">
+                <span>📋 12 вопросов</span>
+                <span>⏱️ 3-5 минут</span>
+                <span>🎯 Анонимно</span>
+            </div>
+        </div>
+        
+        <!-- Контейнер для вопросов (изначально скрыт) -->
+        <div id="questionsWrapper" class="questions-wrapper">
+            <div class="progress-indicator" id="progressIndicator"></div>
+            <div id="questionsContainer"></div>
+            <div class="submit-area">
+                <button class="btn-submit" id="submitBtn">📊 Получить результат</button>
+            </div>
+        </div>
+
+        <!-- область результата -->
+        <div id="resultArea"></div>
+        <div class="warning-note">
+            ⚡ Тест не является медицинским диагнозом. Если вы чувствуете потерю контроля, обратитесь к специалисту.
+        </div>
+    </div>
+    <footer>
+        «Грань реальности» — осознанное отношение к технологиям · Ответы анонимны
+    </footer>
+</div>
+
+<script>
+    // ---------- ВОПРОСЫ ТЕСТА ----------
+    const QUESTIONS = [
+        {
+            text: "Вы чувствуете сильное беспокойство или раздражение, если не можете выйти в интернет / сесть за компьютер в течение нескольких часов?",
+            options: ["Никогда", "Редко", "Иногда", "Часто", "Почти всегда"]
+        },
+        {
+            text: "Вы проводите за компьютером/смартфоном больше времени, чем планировали, практически каждый день?",
+            options: ["Никогда", "Редко", "Иногда", "Часто", "Почти всегда"]
+        },
+        {
+            text: "Пренебрегаете ли вы домашними обязанностями, учебой или работой из-за длительного нахождения в сети?",
+            options: ["Нет, никогда", "Очень редко", "Иногда случается", "Регулярно", "Постоянная проблема"]
+        },
+        {
+            text: "Как часто вы проверяете соцсети, мессенджеры или новости сразу после пробуждения (до того, как встать с кровати)?",
+            options: ["Никогда", "Редко (1-2 раза в неделю)", "Иногда (почти каждый день)", "Всегда, каждое утро", "Я просыпаюсь ради этого ночью"]
+        },
+        {
+            text: "Бывало ли, что вы пытались сократить время в интернете / за играми, но безуспешно?",
+            options: ["Никогда не пробовал(а)", "Пробовал(а) 1-2 раза и получилось", "Пытался(лась), но срываюсь", "Много раз безуспешно", "Я не контролирую это"]
+        },
+        {
+            text: "Чувствуете ли вы эйфорию, облегчение или «кайф», когда наконец садитесь за компьютер после перерыва?",
+            options: ["Совсем нет", "Иногда легкое удовольствие", "Заметно часто", "Почти всегда", "Без этого день потерян"]
+        },
+        {
+            text: "Возникают ли у вас проблемы со сном (трудности засыпания, недосып) из-за позднего использования гаджетов?",
+            options: ["Никогда", "Редко", "Периодически", "Часто", "Постоянно, сон нарушен"]
+        },
+        {
+            text: "Как часто вы используете компьютер / смартфон во время еды, в туалете или во время разговора с близкими?",
+            options: ["Никогда", "Редко", "Иногда", "Очень часто", "Всегда, это норма"]
+        },
+        {
+            text: "Ваши родные или друзья выражали беспокойство по поводу того, сколько времени вы проводите в интернете?",
+            options: ["Никто не замечал", "1-2 раза замечали", "Периодически говорят", "Регулярно упрекают", "Это главная причина конфликтов"]
+        },
+        {
+            text: "Используете ли вы цифровые устройства, чтобы уйти от проблем, тревоги или плохого настроения?",
+            options: ["Нет, предпочитаю другие способы", "Редко", "Довольно часто", "Очень часто, это мой главный способ", "Только так могу справиться"]
+        },
+        {
+            text: "Забываете ли вы о личной гигиене, приёме пищи или важных встречах, погружаясь в виртуальный мир?",
+            options: ["Никогда", "Было пару раз", "Случается иногда", "Часто залипаю и забываю", "Регулярная проблема"]
+        },
+        {
+            text: "Насколько сильно вы чувствуете дискомфорт или пустоту, когда остаётесь без доступа к интернету / компьютеру?",
+            options: ["Спокойно переношу", "Лёгкое беспокойство", "Заметный дискомфорт", "Сильная тревога", "Паника и опустошение"]
+        }
+    ];
+
+    const WEIGHT_MAP = [0, 1, 2, 3, 4];
+    let userAnswers = new Array(QUESTIONS.length).fill(null);
+    let testStarted = false;
+
+    // DOM элементы
+    const questionsContainer = document.getElementById('questionsContainer');
+    const submitBtn = document.getElementById('submitBtn');
+    const resultArea = document.getElementById('resultArea');
+    const bgThemeSelect = document.getElementById('bgThemeSelect');
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const questionsWrapper = document.getElementById('questionsWrapper');
+    const startTestBtn = document.getElementById('startTestBtn');
+    const progressIndicator = document.getElementById('progressIndicator');
+
+    // Функции для смены фона
+    function setBodyBackground(theme) {
+        const bodyClasses = ['bg-default', 'bg-ocean', 'bg-forest', 'bg-sunset', 'bg-midnight', 'bg-abstract'];
+        bodyClasses.forEach(cls => {
+            document.body.classList.remove(cls);
+        });
+        switch(theme) {
+            case 'default': document.body.classList.add('bg-default'); break;
+            case 'ocean': document.body.classList.add('bg-ocean'); break;
+            case 'forest': document.body.classList.add('bg-forest'); break;
+            case 'sunset': document.body.classList.add('bg-sunset'); break;
+            case 'midnight': document.body.classList.add('bg-midnight'); break;
+            case 'abstract': document.body.classList.add('bg-abstract'); break;
+            default: document.body.classList.add('bg-default');
+        }
+        localStorage.setItem('bgTheme', theme);
+    }
+    
+    function loadSavedTheme() {
+        const savedTheme = localStorage.getItem('bgTheme');
+        if (savedTheme && bgThemeSelect) {
+            bgThemeSelect.value = savedTheme;
+            setBodyBackground(savedTheme);
+        } else {
+            setBodyBackground('default');
+            if(bgThemeSelect) bgThemeSelect.value = 'default';
+        }
+    }
+
+    // Обновление индикатора прогресса
+    function updateProgress() {
+        const answeredCount = userAnswers.filter(a => a !== null).length;
+        if (progressIndicator) {
+            progressIndicator.innerHTML = `📝 Отвечено: ${answeredCount} из ${QUESTIONS.length} вопросов`;
+        }
+    }
+
+    // рендерим вопросы
+    function renderQuestions() {
+        questionsContainer.innerHTML = '';
+        QUESTIONS.forEach((q, idx) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.dataset.qIndex = idx;
+
+            const questionHeader = document.createElement('div');
+            questionHeader.className = 'question-text';
+            questionHeader.innerHTML = `<span class="q-num">Вопрос ${idx+1}</span> ${escapeHtml(q.text)}`;
+            
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
+            
+            q.options.forEach((opt, optIdx) => {
+                const btn = document.createElement('div');
+                btn.className = 'opt-btn';
+                if (userAnswers[idx] === optIdx) btn.classList.add('opt-active');
+                btn.textContent = opt;
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    userAnswers[idx] = optIdx;
+                    const btns = optionsDiv.querySelectorAll('.opt-btn');
+                    btns.forEach((b, i) => {
+                        if (i === optIdx) b.classList.add('opt-active');
+                        else b.classList.remove('opt-active');
+                    });
+                    updateProgress();
+                });
+                optionsDiv.appendChild(btn);
+            });
+            
+            card.appendChild(questionHeader);
+            card.appendChild(optionsDiv);
+            questionsContainer.appendChild(card);
+        });
+        updateProgress();
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function computeResult() {
+        let totalScore = 0;
+        let answeredCount = 0;
+        for (let i = 0; i < userAnswers.length; i++) {
+            if (userAnswers[i] !== null) {
+                totalScore += WEIGHT_MAP[userAnswers[i]];
+                answeredCount++;
+            }
+        }
+        if (answeredCount < 8) {
+            return { score: totalScore, maxPossible: 48, answeredCount, complete: false };
+        }
+        const maxScore = 48;
+        let level = "", description = "", recommendation = "";
+        
+        if (totalScore <= 12) {
+            level = "🟢 Низкий уровень риска";
+            description = "Вы комфортно используете технологии, сохраняя здоровый баланс. Цифровые устройства — это инструмент, а не убежище.";
+            recommendation = "Рекомендуем поддерживать текущие привычки, регулярно делать цифровые детоксы и следить за временем экрана.";
+        } 
+        else if (totalScore <= 24) {
+            level = "🟡 Умеренный риск / пограничное состояние";
+            description = "У вас уже формируются привычки, которые могут перерасти в зависимость. Вы иногда теряете контроль над временем.";
+            recommendation = "Попробуйте ограничить время в соцсетях, использовать таймеры, больше гулять и ввести 'свободные от гаджетов' часы.";
+        }
+        else if (totalScore <= 36) {
+            level = "🟠 Высокий риск компьютерной зависимости";
+            description = "Технологии занимают значительное место в вашей жизни, вытесняя отдых, общение и обязанности.";
+            recommendation = "Стоит проанализировать свои цифровые привычки. Начните вести дневник экранного времени, установите жесткие лимиты.";
+        }
+        else {
+            level = "🔴 Критический уровень (выраженная зависимость)";
+            description = "Ваше поведение демонстрирует признаки интернет-зависимости. Виртуальный мир доминирует, страдают отношения, работа.";
+            recommendation = "Крайне рекомендуется консультация психотерапевта или специалиста по поведенческим зависимостям.";
+        }
+        
+        return { score: totalScore, maxPossible: maxScore, answeredCount, complete: true, level, description, recommendation };
+    }
+
+    function showResult() {
+        const answeredTotal = userAnswers.filter(a => a !== null).length;
+        if (answeredTotal < 8) {
+            resultArea.innerHTML = `
+                <div class="result-card" style="border-left-color: #e28c3a;">
+                    <div class="result-title">⚠️ Недостаточно ответов</div>
+                    <div class="result-desc">Вы ответили только на ${answeredTotal} из ${QUESTIONS.length} вопросов.<br>Ответьте хотя бы на 8 вопросов для объективной оценки.</div>
+                    <button class="reset-btn" id="inlineResetBtn">↻ Продолжить тест</button>
+                </div>
+            `;
+            const resetInline = document.getElementById('inlineResetBtn');
+            if (resetInline) resetInline.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            return;
+        }
+        
+        const res = computeResult();
+        if (!res.complete) return;
+        const percentage = Math.round((res.score / res.maxPossible) * 100);
+        
+        resultArea.innerHTML = `
+            <div class="result-card">
+                <div class="result-title">📋 Ваш результат</div>
+                <div class="result-score">Суммарный балл: ${res.score} из ${res.maxPossible} (${percentage}%)</div>
+                <div style="font-size:1.25rem; font-weight:700; margin: 0.75rem 0 0.5rem;">${res.level}</div>
+                <div class="result-desc">
+                    <p>${res.description}</p>
+                    <p style="margin-top:12px; background:#f5f0e0; padding:10px; border-radius:20px;"><strong>💡 Рекомендация:</strong> ${res.recommendation}</p>
+                </div>
+                <button class="reset-btn" id="resetTestBtn">🔄 Пройти тест заново</button>
+            </div>
+        `;
+        
+        const resetBtn = document.getElementById('resetTestBtn');
+        if (resetBtn) resetBtn.addEventListener('click', () => resetTest());
+        resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    
+    function resetTest() {
+        userAnswers = new Array(QUESTIONS.length).fill(null);
+        renderQuestions();
+        resultArea.innerHTML = '';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const msg = document.createElement('div');
+        msg.textContent = '✨ Тест сброшен. Выберите новые ответы.';
+        msg.style.background = '#d9effa';
+        msg.style.padding = '8px 16px';
+        msg.style.borderRadius = '60px';
+        msg.style.margin = '10px auto';
+        msg.style.textAlign = 'center';
+        const oldMsg = document.getElementById('floatResetMsg');
+        if (oldMsg) oldMsg.remove();
+        msg.id = 'floatResetMsg';
+        questionsWrapper.insertBefore(msg, questionsWrapper.firstChild);
+        setTimeout(() => msg.remove(), 2000);
+    }
+    
+    function onSubmit() {
+        if (!testStarted) return;
+        const answeredCount = userAnswers.filter(a => a !== null).length;
+        if (answeredCount < 6) {
+            resultArea.innerHTML = `
+                <div class="result-card" style="border-left-color:#c0392b;">
+                    <div class="result-title">📭 Мало ответов</div>
+                    <div class="result-desc">Вы ответили только на ${answeredCount} вопросов. Для достоверной оценки нужно ответить минимум на 8 вопросов.</div>
+                    <button class="reset-btn" id="closeWarnBtn">Понятно, продолжу</button>
+                </div>
+            `;
+            const closeWarn = document.getElementById('closeWarnBtn');
+            if (closeWarn) closeWarn.addEventListener('click', () => resultArea.innerHTML = '');
+            return;
+        }
+        showResult();
+    }
+    
+    // Запуск теста
+    function startTest() {
+        testStarted = true;
+        welcomeScreen.style.display = 'none';
+        questionsWrapper.classList.add('active');
+        renderQuestions();
+        // плавный скролл к вопросам
+        setTimeout(() => {
+            questionsWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+    }
+    
+    function init() {
+        loadSavedTheme();
+        if (bgThemeSelect) {
+            bgThemeSelect.addEventListener('change', (e) => setBodyBackground(e.target.value));
+        }
+        startTestBtn.addEventListener('click', startTest);
+        submitBtn.addEventListener('click', onSubmit);
+        // изначально вопросы скрыты
+        questionsWrapper.classList.remove('active');
+    }
+    
+    init();
+</script>
+</body>
+</html>
